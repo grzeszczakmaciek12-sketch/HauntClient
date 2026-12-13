@@ -38,6 +38,10 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import java.util.HashSet;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.io.IOException;
 
 public final class HauntModules {
     public enum Module {
@@ -63,6 +67,7 @@ public final class HauntModules {
         AIM_ASSIST("Aim Assist", "Smoothly tracks nearby hostile mobs; no player targeting or attacks", Category.COMBAT),
         KILL_AURA("Kill Aura", "Attacks nearby hostile mobs and training dummies; never targets players", Category.COMBAT),
         PLAYER_TRACKER("Player Tracker", "Tracks the nearest visible player without attacking", Category.COMBAT),
+        SECURITY_MONITOR("Security Monitor", "Locally monitors mod and config file changes; never uploads data", Category.WORLD),
         XCARRY("XCarry", "Keep crafting-grid items when closing inventory", Category.PLAYER),
         FREECAM("Freecam", "Move the camera while your player stays still", Category.MOVEMENT),
         AUTO_TOOLS("Auto Tools", "Automatically select the best hotbar tool for the block you mine", Category.PLAYER),
@@ -106,6 +111,10 @@ public final class HauntModules {
     private static BlockPos scanOrigin;
     private static HostileEntity followTarget;
     private static PlayerEntity trackedPlayer;
+    private static int securityScanTicks;
+    private static boolean securityBaselineReady;
+    private static String securityStatus = "waiting for local scan";
+    private static String securitySignature = "";
     private static ArmorStandEntity freecamCamera;
     private static boolean autoEatUsing;
     private static int autoEatPreviousSlot = -1;
@@ -204,9 +213,64 @@ public final class HauntModules {
         if (isEnabled(Module.KILL_AURA)) tickKillAura(client);
         if (isEnabled(Module.PLAYER_TRACKER)) updatePlayerTracker(client);
         else trackedPlayer = null;
+        if (isEnabled(Module.SECURITY_MONITOR)) tickSecurityMonitor(client);
         if (isEnabled(Module.XRAY) && client.player != null && client.world != null) {
             scanNearbyOresIncrementally(client);
         }
+    }
+
+
+    /**
+     * Local-only integrity overview. Reads filenames and file metadata in the Minecraft
+     * mods/config directories; it never reads credentials, session tokens, chat, or file contents.
+     * Nothing is transmitted over the network.
+     */
+    private static void tickSecurityMonitor(MinecraftClient client) {
+        if (client == null || client.runDirectory == null) return;
+        if (++securityScanTicks < 100) return; // Scan every ~5 seconds at 20 TPS.
+        securityScanTicks = 0;
+        Path root = client.runDirectory.toPath();
+        try {
+            String mods = directoryMetadata(root.resolve("mods"));
+            String configs = directoryMetadata(root.resolve("config"));
+            String signature = mods + "|" + configs;
+            int modCount = countFiles(mods);
+            int configCount = countFiles(configs);
+            if (!securityBaselineReady) {
+                securitySignature = signature;
+                securityBaselineReady = true;
+                securityStatus = "local scan OK | mods " + modCount + " | configs " + configCount;
+            } else if (!securitySignature.equals(signature)) {
+                securitySignature = signature;
+                securityStatus = "file changes detected | mods " + modCount + " | configs " + configCount;
+            } else {
+                securityStatus = "no file changes | mods " + modCount + " | configs " + configCount;
+            }
+        } catch (IOException ex) {
+            securityStatus = "could not scan mods/config folders";
+        }
+    }
+
+    private static String directoryMetadata(Path directory) throws IOException {
+        if (!Files.isDirectory(directory)) return "missing";
+        try (var stream = Files.list(directory)) {
+            return stream.filter(Files::isRegularFile)
+                .map(path -> {
+                    try {
+                        FileTime modified = Files.getLastModifiedTime(path);
+                        return path.getFileName().toString() + ":" + Files.size(path) + ":" + modified.toMillis();
+                    } catch (IOException ex) {
+                        return path.getFileName().toString() + ":unreadable";
+                    }
+                })
+                .sorted()
+                .collect(java.util.stream.Collectors.joining(","));
+        }
+    }
+
+    private static int countFiles(String metadata) {
+        if (metadata.isEmpty() || metadata.equals("missing")) return 0;
+        return metadata.split(",").length;
     }
 
     /** Keeps the player at the water surface; does not alter movement on dry land. */
@@ -844,6 +908,9 @@ public final class HauntModules {
         }
         if (isEnabled(Module.CPS_COUNTER)) {
             drawLine(context, "CPS: " + CLICK_TIMES.size(), x, y); y += 12;
+        }
+        if (isEnabled(Module.SECURITY_MONITOR)) {
+            drawLine(context, "SECURITY MONITOR: " + securityStatus, x, y); y += 12;
         }
         if (isEnabled(Module.CUSTOM_CROSSHAIR)) {
             int cx = context.getScaledWindowWidth() / 2;

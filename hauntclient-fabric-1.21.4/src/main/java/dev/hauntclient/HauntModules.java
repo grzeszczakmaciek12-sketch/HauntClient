@@ -738,7 +738,9 @@ public final class HauntModules {
         if (client.player == null) return;
 
         Vec3d camera = context.camera().getPos();
-        Vec3d start = camera.add(0.0, -0.35, 0.0);
+        // Vertices are transformed into camera-relative space below, so the line
+        // must start at the camera origin rather than 0.35 blocks below it.
+        Vec3d start = Vec3d.ZERO;
         var matrices = context.matrixStack();
         matrices.push();
         matrices.translate(-camera.x, -camera.y, -camera.z);

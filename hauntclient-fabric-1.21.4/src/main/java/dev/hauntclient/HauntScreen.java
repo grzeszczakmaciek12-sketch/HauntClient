@@ -53,6 +53,27 @@ public class HauntScreen extends Screen {
         ctx.fill(x + 3*s, y + 4*s, x + 4*s, y + 5*s, 0xFF382039);
     }
 
+    // Small-radius rounded surfaces keep the UI soft without relying on texture assets.
+    private void rounded(DrawContext ctx, int x, int y, int w, int h, int r, int color) {
+        if (w <= 0 || h <= 0) return;
+        int radius = Math.max(1, Math.min(r, Math.min(w, h) / 2));
+        ctx.fill(x + radius, y, x + w - radius, y + h, color);
+        for (int i = 0; i < radius; i++) {
+            int inset = radius - i - 1;
+            ctx.fill(x + inset, y + i, x + w - inset, y + i + 1, color);
+            ctx.fill(x + inset, y + h - i - 1, x + w - inset, y + h - i, color);
+        }
+    }
+
+    private int mix(int from, int to, float amount) {
+        float t = Math.max(0.0F, Math.min(1.0F, amount));
+        int a = Math.round(((from >>> 24) & 255) * (1 - t) + ((to >>> 24) & 255) * t);
+        int r = Math.round(((from >>> 16) & 255) * (1 - t) + ((to >>> 16) & 255) * t);
+        int g = Math.round(((from >>> 8) & 255) * (1 - t) + ((to >>> 8) & 255) * t);
+        int b = Math.round((from & 255) * (1 - t) + (to & 255) * t);
+        return (a << 24) | (r << 16) | (g << 8) | b;
+    }
+
     private void drawStar(DrawContext ctx, int x, int y, int color) {
         ctx.fill(x, y, x + 2, y + 2, color);
         ctx.fill(x - 2, y + 1, x + 4, y + 2, color);
@@ -64,11 +85,11 @@ public class HauntScreen extends Screen {
         int w = Math.min(660, width - 20), h = Math.min(390, height - 20);
         int x = (width - w) / 2, y = (height - h) / 2;
         int side = 142;
-        ctx.fill(x - 2, y - 2, x + w + 2, y + h + 2, 0xFF6C3A78);
-        ctx.fill(x, y, x + w, y + h, PANEL);
-        ctx.fill(x, y, x + w, y + 66, 0xFF1D142B);
-        ctx.fill(x, y + 64, x + w, y + 67, 0xFFB65D37);
-        ctx.fill(x, y + 67, x + side, y + h, 0xFF171323);
+        rounded(ctx, x - 4, y - 4, w + 8, h + 8, 12, 0xFF38234C);
+        rounded(ctx, x, y, w, h, 10, PANEL);
+        rounded(ctx, x + 1, y + 1, w - 2, 65, 9, 0xFF21172F);
+        rounded(ctx, x + 1, y + 62, w - 2, 3, 1, 0xFFB65D37);
+        rounded(ctx, x + 1, y + 66, side, h - 67, 7, 0xFF171323);
         drawPumpkin(ctx, x + 16, y + 16, 4);
         ctx.drawText(textRenderer, "HAUNT CLIENT", x + 62, y + 16, WHITE, true);
         ctx.drawText(textRenderer, "V3  /  HALLOWEEN EDITION", x + 63, y + 31, GOLD, false);
@@ -84,9 +105,9 @@ public class HauntScreen extends Screen {
             int top = catY;
             boolean hover = mouseX >= x + 10 && mouseX <= x + side - 10
                 && mouseY >= top && mouseY <= top + 20;
-            ctx.fill(x + 10, top, x + side - 10, top + 20,
-                active ? 0xFF57334F : (hover ? CARD_HOVER : 0xFF211B30));
-            if (active) ctx.fill(x + 10, top + 3, x + 12, top + 17, ORANGE);
+            rounded(ctx, x + 9, top, side - 18, 21, 7,
+                active ? 0xFF65405B : (hover ? 0xFF352941 : 0xFF211B30));
+            if (active) rounded(ctx, x + 12, top + 4, 3, 13, 2, ORANGE);
             ctx.drawText(textRenderer, category.name(), x + 22, top + 7,
                 active ? WHITE : MUTED, active);
             catY += 25;
@@ -96,8 +117,8 @@ public class HauntScreen extends Screen {
         int mainW = w - side - 28;
         ctx.drawText(textRenderer, selected.name() + " MODULES", mainX, y + 83, WHITE, true);
         ctx.drawText(textRenderer, "Choose what follows you through the fog.", mainX, y + 98, MUTED, false);
-        ctx.fill(mainX, y + 119, mainX + mainW, y + 143, 0xFF100D19);
-        ctx.fill(mainX, y + 119, mainX + 2, y + 143, ORANGE);
+        rounded(ctx, mainX, y + 118, mainW, 26, 7, 0xFF100D19);
+        rounded(ctx, mainX + 1, y + 119, 3, 24, 2, ORANGE);
         ctx.drawText(textRenderer, search.isEmpty() ? "⌕  SEARCH THE DARK..." : "⌕  " + search + "_",
             mainX + 10, y + 127, search.isEmpty() ? MUTED : WHITE, false);
         ctx.drawText(textRenderer, "TYPE TO FILTER", mainX + mainW - 94, y + 127, 0xFF766985, false);
@@ -120,8 +141,10 @@ public class HauntScreen extends Screen {
             int right = left + cardW;
             boolean hover = mouseX >= left && mouseX <= right && mouseY >= top && mouseY <= top + 42;
             boolean enabled = HauntModules.isEnabled(module);
-            ctx.fill(left, top, right, top + 42, hover ? CARD_HOVER : CARD);
-            ctx.fill(left, top, left + 2, top + 42, enabled ? ORANGE : 0xFF55465F);
+            rounded(ctx, left, top, cardW, 43, 8,
+                hover ? 0xFF352941 : CARD);
+            rounded(ctx, left + 1, top + 5, 3, 33, 2,
+                enabled ? ORANGE : 0xFF55465F);
             ctx.drawText(textRenderer, module.title, left + 9, top + 6, WHITE, true);
             String desc = module.description;
             int maxDesc = cardW - 60;
@@ -129,16 +152,17 @@ public class HauntScreen extends Screen {
                 desc = desc.substring(0, desc.length() - 4) + "...";
             ctx.drawText(textRenderer, desc, left + 9, top + 20, MUTED, false);
             int bx = right - 36;
-            ctx.fill(bx, top + 13, bx + 26, top + 27, enabled ? 0xFFB65D37 : 0xFF51465A);
-            // Keep the toggle thumb fully inside its track so it cannot look like an X.
-            int thumbLeft = enabled ? bx + 13 : bx + 3;
-            ctx.fill(thumbLeft, top + 15, thumbLeft + 10, top + 25, WHITE);
+            rounded(ctx, bx, top + 12, 27, 16, 8,
+                enabled ? 0xFFB65D37 : 0xFF51465A);
+            // Rounded toggle thumb, fully contained by its track.
+            int thumbLeft = enabled ? bx + 14 : bx + 2;
+            rounded(ctx, thumbLeft, top + 14, 11, 12, 6, WHITE);
             // Compact clickable bind field, similar to the keybind capture UI in client menus.
             int bindLeft = left + 8;
             int bindRight = right - 8;
-            ctx.fill(bindLeft, top + 29, bindRight, top + 40,
+            rounded(ctx, bindLeft, top + 29, bindRight - bindLeft, 11, 5,
                 bindingModule == module ? 0xFF57334F : 0xFF15111F);
-            ctx.fill(bindLeft, top + 29, bindLeft + 2, top + 40,
+            rounded(ctx, bindLeft + 1, top + 31, 2, 7, 1,
                 bindingModule == module ? GOLD : 0xFF6C587D);
             String bindLabel = bindingModule == module
                 ? "LISTENING... PRESS A KEY"
@@ -152,7 +176,7 @@ public class HauntScreen extends Screen {
                 mainX + mainW / 2, y + 190, MUTED);
         ctx.disableScissor();
 
-        ctx.fill(x + 1, y + h - 29, x + w - 1, y + h - 1, 0xFF171323);
+        rounded(ctx, x + 1, y + h - 30, w - 2, 29, 7, 0xFF171323);
         drawPumpkin(ctx, x + 14, y + h - 23, 2);
         ctx.drawText(textRenderer, "LMB: TOGGLE  •  CLICK BIND FIELD: SET KEY  •  ESC: CLOSE",
             x + 37, y + h - 19, MUTED, false);

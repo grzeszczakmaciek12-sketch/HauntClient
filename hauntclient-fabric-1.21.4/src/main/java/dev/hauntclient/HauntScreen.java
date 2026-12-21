@@ -8,6 +8,8 @@ import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.EnumMap;
+import java.util.Map;
 
 public class HauntScreen extends Screen {
     private static final int ORANGE = 0xFF9B42FF;
@@ -23,6 +25,11 @@ public class HauntScreen extends Screen {
     private String search = "";
     private double scrollOffset = 0;
     private HauntModules.Module bindingModule = null;
+    private final Map<HauntModules.Module, int[]> moduleOffsets = new EnumMap<>(HauntModules.Module.class);
+    private HauntModules.Module pressedModule = null;
+    private double pressMouseX, pressMouseY;
+    private int lastDragX, lastDragY;
+    private boolean moduleWasDragged = false;
 
     public HauntScreen() { super(Text.literal("HauntClient")); }
 
@@ -136,8 +143,9 @@ public class HauntScreen extends Screen {
         for (int i = 0; i < modules.size(); i++) {
             HauntModules.Module module = modules.get(i);
             int col = i % 2, row = i / 2;
-            int left = mainX + col * (cardW + 8);
-            int top = (int)(y + 151 + row * 49 - scrollOffset);
+            int[] offset = moduleOffsets.getOrDefault(module, new int[] {0, 0});
+            int left = mainX + col * (cardW + 8) + offset[0];
+            int top = (int)(y + 151 + row * 49 - scrollOffset) + offset[1];
             int right = left + cardW;
             boolean hover = mouseX >= left && mouseX <= right && mouseY >= top && mouseY <= top + 42;
             boolean enabled = HauntModules.isEnabled(module);
@@ -193,11 +201,8 @@ public class HauntScreen extends Screen {
         if (button == 0) {
             int catY = y + 101;
             for (HauntModules.Category category : HauntModules.Category.values()) {
-                if (mx >= x + 10 && mx <= x + side - 10
-                    && my >= catY && my <= catY + 20) {
-                    selected = category;
-                    scrollOffset = 0;
-                    return true;
+                if (mx >= x + 10 && mx <= x + side - 10 && my >= catY && my <= catY + 20) {
+                    selected = category; scrollOffset = 0; return true;
                 }
                 catY += 25;
             }
@@ -206,43 +211,62 @@ public class HauntScreen extends Screen {
         int mainW = w - side - 28;
         List<HauntModules.Module> modules = visibleModules();
         int cardW = (mainW - 8) / 2;
-        int listTop = y + 151;
-        int listBottom = y + h - 29;
+        int listTop = y + 151, listBottom = y + h - 29;
         int rows = (modules.size() + 1) / 2;
         int contentHeight = Math.max(0, rows * 49 - 7);
         int listHeight = Math.max(0, listBottom - listTop);
-        double maxScroll = Math.max(0, contentHeight - listHeight);
-        scrollOffset = Math.max(0, Math.min(scrollOffset, maxScroll));
+        scrollOffset = Math.max(0, Math.min(scrollOffset, Math.max(0, contentHeight - listHeight)));
         for (int i = 0; i < modules.size(); i++) {
+            HauntModules.Module module = modules.get(i);
             int col = i % 2, row = i / 2;
-            int left = mainX + col * (cardW + 8);
-            int top = (int)(y + 151 + row * 49 - scrollOffset);
-            if (my >= listTop && my <= listBottom
-                && mx >= left && mx <= left + cardW && my >= top && my <= top + 42) {
-                // Clicking the bind strip starts capture; clicking the card body toggles.
-                if (button == 2 || (button == 0 && my >= top + 28 && my <= top + 41)) {
-                    bindingModule = modules.get(i);
-                    return true;
-                }
-                if (button == 1 && modules.get(i) == HauntModules.Module.XRAY) {
-                    client.setScreen(new XrayBlockScreen(this));
-                    return true;
-                }
-                if (button == 1 && modules.get(i) == HauntModules.Module.ITEM_ESP) {
-                    HauntModules.cycleItemEspColor();
-                    return true;
-                }
-                if (button == 1 && modules.get(i) == HauntModules.Module.TRACERS) {
-                    HauntModules.cycleTracerTarget();
-                    return true;
-                }
-                if (button == 0) {
-                    HauntModules.toggle(modules.get(i));
-                    return true;
-                }
+            int[] offset = moduleOffsets.getOrDefault(module, new int[] {0, 0});
+            int left = mainX + col * (cardW + 8) + offset[0];
+            int top = (int)(y + 151 + row * 49 - scrollOffset) + offset[1];
+            if (my < listTop || my > listBottom || mx < left || mx > left + cardW || my < top || my > top + 42) continue;
+            if (button == 2 || (button == 0 && my >= top + 28 && my <= top + 41)) {
+                bindingModule = module; return true;
+            }
+            if (button == 1 && module == HauntModules.Module.XRAY) {
+                client.setScreen(new XrayBlockScreen(this)); return true;
+            }
+            if (button == 1 && module == HauntModules.Module.ITEM_ESP) {
+                HauntModules.cycleItemEspColor(); return true;
+            }
+            if (button == 1 && module == HauntModules.Module.TRACERS) {
+                HauntModules.cycleTracerTarget(); return true;
+            }
+            if (button == 0) {
+                pressedModule = module; pressMouseX = mx; pressMouseY = my;
+                lastDragX = (int) mx; lastDragY = (int) my; moduleWasDragged = false;
+                return true;
             }
         }
         return super.mouseClicked(mx, my, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        if (button == 0 && pressedModule != null) {
+            if (Math.abs(mouseX - pressMouseX) + Math.abs(mouseY - pressMouseY) > 4) moduleWasDragged = true;
+            if (moduleWasDragged) {
+                int[] offset = moduleOffsets.computeIfAbsent(pressedModule, key -> new int[] {0, 0});
+                offset[0] += (int) mouseX - lastDragX;
+                offset[1] += (int) mouseY - lastDragY;
+                lastDragX = (int) mouseX; lastDragY = (int) mouseY;
+            }
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (button == 0 && pressedModule != null) {
+            if (!moduleWasDragged) HauntModules.toggle(pressedModule);
+            pressedModule = null; moduleWasDragged = false;
+            return true;
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override

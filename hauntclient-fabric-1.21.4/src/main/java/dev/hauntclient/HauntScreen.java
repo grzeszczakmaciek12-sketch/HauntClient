@@ -10,21 +10,21 @@ import java.util.List;
 import java.util.Locale;
 
 public class HauntScreen extends Screen {
-    private static final int ORANGE = 0xFFFF8A24;
-    private static final int GOLD = 0xFFFFC15A;
-    private static final int PANEL = 0xF0111020;
-    private static final int CARD = 0xFF211B31;
-    private static final int CARD_HOVER = 0xFF30233F;
-    private static final int MUTED = 0xFFB7A9C8;
-    private static final int WHITE = 0xFFFFF4E5;
-    private static final int PURPLE = 0xFF9A69C8;
+    private static final int ORANGE = 0xFF9B42FF;
+    private static final int GOLD = 0xFFE0B5FF;
+    private static final int PANEL = 0xF00B0715;
+    private static final int CARD = 0xFF171124;
+    private static final int CARD_HOVER = 0xFF2A1740;
+    private static final int MUTED = 0xFFBDA9D5;
+    private static final int WHITE = 0xFFF8EEFF;
+    private static final int PURPLE = 0xFFB56BFF;
 
     private HauntModules.Category selected = HauntModules.Category.HUD;
     private String search = "";
     private double scrollOffset = 0;
     private HauntModules.Module bindingModule = null;
 
-    public HauntScreen() { super(Text.literal("HAUNT CLIENT V3")); }
+    public HauntScreen() { super(Text.literal("HauntClient")); }
 
     private List<HauntModules.Module> visibleModules() {
         List<HauntModules.Module> list = new ArrayList<>();
@@ -92,13 +92,13 @@ public class HauntScreen extends Screen {
         rounded(ctx, x + 1, y + 66, side, h - 67, 7, 0xFF171323);
         drawPumpkin(ctx, x + 16, y + 16, 4);
         ctx.drawText(textRenderer, "HAUNT CLIENT", x + 62, y + 16, WHITE, true);
-        ctx.drawText(textRenderer, "V3  /  HALLOWEEN EDITION", x + 63, y + 31, GOLD, false);
-        ctx.drawText(textRenderer, "THE NIGHT IS YOURS", x + 63, y + 45, MUTED, false);
+        ctx.drawText(textRenderer, "PURPLE EDITION  /  1.21.4", x + 63, y + 31, GOLD, false);
+        ctx.drawText(textRenderer, "VISUAL CLIENT INTERFACE", x + 63, y + 45, MUTED, false);
         drawStar(ctx, x + w - 105, y + 19, GOLD);
         drawStar(ctx, x + w - 83, y + 39, PURPLE);
         drawPumpkin(ctx, x + w - 48, y + 18, 3);
 
-        ctx.drawText(textRenderer, "NIGHT MENU", x + 17, y + 83, GOLD, true);
+        ctx.drawText(textRenderer, "HAUNT CLIENT", x + 17, y + 83, GOLD, true);
         int catY = y + 101;
         for (HauntModules.Category category : HauntModules.Category.values()) {
             boolean active = category == selected;
@@ -116,10 +116,10 @@ public class HauntScreen extends Screen {
         int mainX = x + side + 14;
         int mainW = w - side - 28;
         ctx.drawText(textRenderer, selected.name() + " MODULES", mainX, y + 83, WHITE, true);
-        ctx.drawText(textRenderer, "Choose what follows you through the fog.", mainX, y + 98, MUTED, false);
+        ctx.drawText(textRenderer, "Manage modules and visual effects.", mainX, y + 98, MUTED, false);
         rounded(ctx, mainX, y + 118, mainW, 26, 7, 0xFF100D19);
         rounded(ctx, mainX + 1, y + 119, 3, 24, 2, ORANGE);
-        ctx.drawText(textRenderer, search.isEmpty() ? "⌕  SEARCH THE DARK..." : "⌕  " + search + "_",
+        ctx.drawText(textRenderer, search.isEmpty() ? "⌕  SEARCH MODULES..." : "⌕  " + search + "_",
             mainX + 10, y + 127, search.isEmpty() ? MUTED : WHITE, false);
         ctx.drawText(textRenderer, "TYPE TO FILTER", mainX + mainW - 94, y + 127, 0xFF766985, false);
 
@@ -180,7 +180,7 @@ public class HauntScreen extends Screen {
         drawPumpkin(ctx, x + 14, y + h - 23, 2);
         ctx.drawText(textRenderer, "LMB: TOGGLE  •  CLICK BIND FIELD: SET KEY  •  ESC: CLOSE",
             x + 37, y + h - 19, MUTED, false);
-        ctx.drawText(textRenderer, "A LITTLE MAGIC. A LOT OF ATMOSPHERE.",
+        ctx.drawText(textRenderer, "HAUNTCLIENT  •  PURPLE UI",
             x + w - 204, y + h - 19, 0xFFB77A58, false);
         super.render(ctx, mouseX, mouseY, delta);
     }

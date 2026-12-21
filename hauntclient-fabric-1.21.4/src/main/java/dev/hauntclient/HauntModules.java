@@ -935,33 +935,57 @@ public final class HauntModules {
         }
     }
 
-    /** Decorative client-side copier panel. It only renders held-item icons and never changes inventory. */
+    /** Large animated client-side copier overlay. Decorative only: no inventory or network actions. */
     private static void renderCopierVisual(DrawContext context, MinecraftClient client) {
         long now = System.currentTimeMillis();
-        float phase = (now % 1800L) / 1800.0f;
-        int screenW = context.getScaledWindowWidth();
-        int x = screenW - 164;
-        int y = 34;
-        int panel = 0xE9161022;
-        context.fill(x, y, x + 154, y + 66, panel);
-        context.fill(x, y, x + 154, y + 2, 0xFFFF8A24);
-        context.drawText(client.textRenderer, "KOPIARKA", x + 8, y + 7, 0xFFFFC15A, true);
-        context.drawText(client.textRenderer, "TYLKO EFEKT WIZUALNY", x + 8, y + 19, 0xFFB7A9C8, false);
+        float phase = (now % 2400L) / 2400.0f;
+        int sw = context.getScaledWindowWidth();
+        int sh = context.getScaledWindowHeight();
+        int w = Math.min(430, sw - 28);
+        int h = 218;
+        int x = (sw - w) / 2;
+        int y = (sh - h) / 2;
+        int purple = 0xFFB65CFF;
+        int pale = 0xFFE9C9FF;
+
+        // Dim the world behind the translucent modal and draw a layered purple frame.
+        context.fill(0, 0, sw, sh, 0x5505000D);
+        context.fill(x - 3, y - 3, x + w + 3, y + h + 3, 0xAA8C32D8);
+        context.fill(x, y, x + w, y + h, 0xF00B0716);
+        context.fill(x + 1, y + 1, x + w - 1, y + 42, 0xFF1B102A);
+        context.fill(x + 1, y + 41, x + w - 1, y + 43, purple);
+
+        context.drawText(client.textRenderer, "✦  KOPIARKA", x + 18, y + 14, pale, true);
+        context.drawText(client.textRenderer, "WIZUALNA SYMULACJA KOPIOWANIA", x + 18, y + 29, 0xFFBDA9D5, false);
+        context.drawText(client.textRenderer, "×", x + w - 22, y + 13, pale, true);
 
         ItemStack held = client.player.getMainHandStack();
+        int iconY = y + 68;
+        int boxW = 82;
+        int leftBox = x + 52;
+        int rightBox = x + w - 52 - boxW;
+        context.fill(leftBox, iconY, leftBox + boxW, iconY + 82, 0xFF211431);
+        context.fill(leftBox, iconY, leftBox + boxW, iconY + 2, purple);
+        context.fill(rightBox, iconY, rightBox + boxW, iconY + 82, 0xFF211431);
+        context.fill(rightBox, iconY, rightBox + boxW, iconY + 2, purple);
         if (!held.isEmpty()) {
-            context.drawItem(held, x + 12, y + 34);
-            context.drawItem(held, x + 116, y + 34);
+            context.drawItem(held, leftBox + 32, iconY + 29);
+            context.drawItem(held, rightBox + 32, iconY + 29);
         } else {
-            context.drawText(client.textRenderer, "?", x + 17, y + 38, 0xFFE7D4FF, true);
-            context.drawText(client.textRenderer, "?", x + 121, y + 38, 0xFFE7D4FF, true);
+            context.drawText(client.textRenderer, "?", leftBox + 37, iconY + 35, pale, true);
+            context.drawText(client.textRenderer, "?", rightBox + 37, iconY + 35, pale, true);
         }
-        context.drawText(client.textRenderer, "»", x + 73, y + 39, 0xFFFF8A24, true);
-        int barX = x + 38;
-        int barW = 78;
-        context.fill(barX, y + 57, barX + barW, y + 61, 0xFF40334B);
-        int movingX = barX + Math.round((barW - 12) * phase);
-        context.fill(movingX, y + 57, movingX + 12, y + 61, 0xFFFF8A24);
+        int arrowX = x + w / 2 - 9;
+        context.drawText(client.textRenderer, "»", arrowX, iconY + 31, purple, true);
+
+        int barX = x + 34;
+        int barY = y + 169;
+        int barW = w - 68;
+        context.fill(barX, barY, barX + barW, barY + 9, 0xFF30213F);
+        int fillW = Math.max(12, Math.round((barW - 4) * phase));
+        context.fill(barX + 2, barY + 2, barX + 2 + fillW, barY + 7, purple);
+        context.drawCenteredTextWithShadow(client.textRenderer,
+            "Kopiowanie wizualne...  •  TYLKO EFEKT", x + w / 2, y + 190, pale);
     }
 
     private static void drawLine(DrawContext context, String text, int x, int y) {

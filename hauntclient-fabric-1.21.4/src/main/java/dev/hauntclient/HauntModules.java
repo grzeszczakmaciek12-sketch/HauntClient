@@ -68,6 +68,7 @@ public final class HauntModules {
         KILL_AURA("Kill Aura", "Attacks nearby hostile mobs and training dummies; never targets players", Category.COMBAT),
         PLAYER_TRACKER("Player Tracker", "Tracks the nearest visible player without attacking", Category.COMBAT),
         SECURITY_MONITOR("Security Monitor", "Locally monitors mod and config file changes; never uploads data", Category.WORLD),
+        COPIER_VISUAL("Copier Visual", "Client-side copier animation only; creates no items and sends no inventory actions", Category.WORLD),
         XCARRY("XCarry", "Keep crafting-grid items when closing inventory", Category.PLAYER),
         FREECAM("Freecam", "Move the camera while your player stays still", Category.MOVEMENT),
         AUTO_TOOLS("Auto Tools", "Automatically select the best hotbar tool for the block you mine", Category.PLAYER),
@@ -864,6 +865,7 @@ public final class HauntModules {
         MinecraftClient client = MinecraftClient.getInstance();
         renderFollowAssist();
         if (client.player == null || client.world == null || client.options.hudHidden) return;
+        if (isEnabled(Module.COPIER_VISUAL)) renderCopierVisual(context, client);
         int x = 8, y = 8;
         if (isEnabled(Module.FPS)) {
             drawLine(context, "FPS: " + client.getCurrentFps(), x, y); y += 12;
@@ -931,6 +933,35 @@ public final class HauntModules {
                 if (!stack.isEmpty()) { context.drawItem(stack, ax, ay); ax += 20; }
             }
         }
+    }
+
+    /** Decorative client-side copier panel. It only renders held-item icons and never changes inventory. */
+    private static void renderCopierVisual(DrawContext context, MinecraftClient client) {
+        long now = System.currentTimeMillis();
+        float phase = (now % 1800L) / 1800.0f;
+        int screenW = context.getScaledWindowWidth();
+        int x = screenW - 164;
+        int y = 34;
+        int panel = 0xE9161022;
+        context.fill(x, y, x + 154, y + 66, panel);
+        context.fill(x, y, x + 154, y + 2, 0xFFFF8A24);
+        context.drawText(client.textRenderer, "KOPIARKA", x + 8, y + 7, 0xFFFFC15A, true);
+        context.drawText(client.textRenderer, "TYLKO EFEKT WIZUALNY", x + 8, y + 19, 0xFFB7A9C8, false);
+
+        ItemStack held = client.player.getMainHandStack();
+        if (!held.isEmpty()) {
+            context.drawItem(held, x + 12, y + 34);
+            context.drawItem(held, x + 116, y + 34);
+        } else {
+            context.drawText(client.textRenderer, "?", x + 17, y + 38, 0xFFE7D4FF, true);
+            context.drawText(client.textRenderer, "?", x + 121, y + 38, 0xFFE7D4FF, true);
+        }
+        context.drawText(client.textRenderer, "»", x + 73, y + 39, 0xFFFF8A24, true);
+        int barX = x + 38;
+        int barW = 78;
+        context.fill(barX, y + 57, barX + barW, y + 61, 0xFF40334B);
+        int movingX = barX + Math.round((barW - 12) * phase);
+        context.fill(movingX, y + 57, movingX + 12, y + 61, 0xFFFF8A24);
     }
 
     private static void drawLine(DrawContext context, String text, int x, int y) {

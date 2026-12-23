@@ -25,6 +25,7 @@ import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.entity.decoration.ArmorStandEntity;
+import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.HostileEntity;
@@ -74,7 +75,9 @@ public final class HauntModules {
         AUTO_TOOLS("Auto Tools", "Automatically select the best hotbar tool for the block you mine", Category.PLAYER),
         AUTO_EAT("Auto Eat", "Automatically eat from your hotbar when hunger is low", Category.PLAYER),
         AUTO_TOTEM("Auto Totem", "Moves a totem from inventory into the offhand", Category.PLAYER),
-        FREELOOK("Freelook", "Look around without rotating your player", Category.RENDER);
+        FREELOOK("Freelook", "Look around without rotating your player", Category.RENDER),
+        BOAT_RECORDER("Boat Recorder", "Record your boat route; toggling off saves it locally", Category.MOVEMENT),
+        BOAT_REPLAY("Boat Replay", "Automatically steer a boat along the saved route; stops at the finish", Category.MOVEMENT);
 
         public final String title, description;
         public final Category category;
@@ -124,6 +127,12 @@ public final class HauntModules {
     private static long lastFollowRenderNanos;
     private static double previousBobberY = Double.NaN;
     private static long autoFishNextActionAt;
+    private static final List<BoatWaypoint> BOAT_ROUTE = new ArrayList<>();
+    private static int boatRecordTicks;
+    private static int boatWaypointIndex;
+    private static String boatStatus = "no saved route";
+    private static boolean boatControlsActive;
+    private record BoatWaypoint(double x, double y, double z, float yaw) {}
     private static boolean autoFishHasCast;
     private static boolean autoFishRecastPending;
     private static final List<String> ORE_RESULTS = new ArrayList<>();
@@ -160,10 +169,14 @@ public final class HauntModules {
             if (module == Module.FREECAM) stopFreecam(client);
             if (module == Module.AUTO_EAT) stopAutoEat(client);
             if (module == Module.FREELOOK) Freelook.stop(client);
+            if (module == Module.BOAT_RECORDER) finishBoatRecording(client);
+            if (module == Module.BOAT_REPLAY) stopBoatReplay(client, "stopped");
             if (module == Module.AUTOWALK && client.options != null) client.options.forwardKey.setPressed(false);
         } else {
             ENABLED.add(module);
             if (module == Module.FREELOOK) Freelook.start(client);
+            if (module == Module.BOAT_RECORDER) startBoatRecording(client);
+            if (module == Module.BOAT_REPLAY) startBoatReplay(client);
             if (module == Module.FULLBRIGHT && client.options != null) {
                 previousGamma = client.options.getGamma().getValue();
                 gammaCaptured = true;
@@ -186,6 +199,8 @@ public final class HauntModules {
         } else if (isEnabled(Module.AUTOWALK) && client.options != null && client.currentScreen != null) {
             client.options.forwardKey.setPressed(false);
         }
+        if (isEnabled(Module.BOAT_RECORDER)) tickBoatRecorder(client);
+        if (isEnabled(Module.BOAT_REPLAY)) tickBoatReplay(client);
         if (isEnabled(Module.JESUS)) tickJesus(client);
         if (isEnabled(Module.FREECAM)) tickFreecam(client);
         if (isEnabled(Module.FREELOOK)) Freelook.tick(client);
@@ -272,6 +287,125 @@ public final class HauntModules {
     private static int countFiles(String metadata) {
         if (metadata.isEmpty() || metadata.equals("missing")) return 0;
         return metadata.split(",").length;
+    }
+
+    private static Path boatRoutePath(MinecraftClient client) {
+        return client.runDirectory.toPath().resolve("hauntclient").resolve("boat-route.txt");
+    }
+
+    private static void startBoatRecording(MinecraftClient client) {
+        BOAT_ROUTE.clear();
+        boatRecordTicks = 0;
+        if (client.player == null || !(client.player.getVehicle() instanceof BoatEntity)) {
+            ENABLED.remove(Module.BOAT_RECORDER);
+            boatStatus = "enter a boat first";
+            if (client.player != null) client.player.sendMessage(Text.literal("§cWejdź do łódki, aby nagrać trasę."), true);
+            return;
+        }
+        boatStatus = "recording route...";
+        client.player.sendMessage(Text.literal("§dBoat Recorder: nagrywanie rozpoczęte."), true);
+    }
+
+    private static void tickBoatRecorder(MinecraftClient client) {
+        if (client.player == null || !(client.player.getVehicle() instanceof BoatEntity boat)) {
+            boatStatus = "recording paused - enter boat";
+            return;
+        }
+        if (++boatRecordTicks % 5 != 0) return;
+        Vec3d pos = boat.getPos();
+        BoatWaypoint last = BOAT_ROUTE.isEmpty() ? null : BOAT_ROUTE.get(BOAT_ROUTE.size() - 1);
+        if (last == null || Math.pow(pos.x-last.x,2)+Math.pow(pos.y-last.y,2)+Math.pow(pos.z-last.z,2) >= 0.45) {
+            BOAT_ROUTE.add(new BoatWaypoint(pos.x, pos.y, pos.z, boat.getYaw()));
+            boatStatus = "recording • " + BOAT_ROUTE.size() + " points";
+        }
+    }
+
+    private static void finishBoatRecording(MinecraftClient client) {
+        if (BOAT_ROUTE.size() < 2) {
+            boatStatus = "route too short";
+            return;
+        }
+        try {
+            Path path = boatRoutePath(client);
+            Files.createDirectories(path.getParent());
+            List<String> lines = new ArrayList<>();
+            for (BoatWaypoint point : BOAT_ROUTE)
+                lines.add(point.x + "," + point.y + "," + point.z + "," + point.yaw);
+            Files.write(path, lines);
+            boatStatus = "saved • " + BOAT_ROUTE.size() + " points";
+            if (client.player != null) client.player.sendMessage(Text.literal("§dBoat Recorder: zapisano trasę (" + BOAT_ROUTE.size() + " punktów)."), true);
+        } catch (IOException ex) {
+            boatStatus = "could not save route";
+        }
+    }
+
+    private static void startBoatReplay(MinecraftClient client) {
+        if (client.player == null || !(client.player.getVehicle() instanceof BoatEntity)) {
+            ENABLED.remove(Module.BOAT_REPLAY);
+            boatStatus = "enter a boat first";
+            if (client.player != null) client.player.sendMessage(Text.literal("§cWsiądź do łódki przed startem trasy."), true);
+            return;
+        }
+        try {
+            Path path = boatRoutePath(client);
+            if (!Files.isRegularFile(path)) throw new IOException("route missing");
+            BOAT_ROUTE.clear();
+            for (String line : Files.readAllLines(path)) {
+                String[] p = line.split(",");
+                if (p.length != 4) continue;
+                BOAT_ROUTE.add(new BoatWaypoint(Double.parseDouble(p[0]), Double.parseDouble(p[1]),
+                    Double.parseDouble(p[2]), Float.parseFloat(p[3])));
+            }
+            if (BOAT_ROUTE.size() < 2) throw new IOException("route too short");
+            boatWaypointIndex = 1;
+            boatStatus = "replaying • 0/" + BOAT_ROUTE.size();
+        } catch (Exception ex) {
+            ENABLED.remove(Module.BOAT_REPLAY);
+            boatStatus = "no valid saved route";
+            client.player.sendMessage(Text.literal("§cBrak poprawnej zapisanej trasy łódki."), true);
+        }
+    }
+
+    private static void tickBoatReplay(MinecraftClient client) {
+        if (client.player == null || client.options == null
+            || !(client.player.getVehicle() instanceof BoatEntity boat)) {
+            stopBoatReplay(client, "boat lost • stopped");
+            return;
+        }
+        if (boatWaypointIndex >= BOAT_ROUTE.size()) {
+            stopBoatReplay(client, "finish reached • stopped");
+            client.player.sendMessage(Text.literal("§dBoat Replay: meta osiągnięta, łódka zatrzymana."), true);
+            return;
+        }
+        BoatWaypoint target = BOAT_ROUTE.get(boatWaypointIndex);
+        Vec3d pos = boat.getPos();
+        double dx = target.x - pos.x, dz = target.z - pos.z;
+        double distance = Math.sqrt(dx*dx + dz*dz);
+        if (distance < 1.7) {
+            boatWaypointIndex++;
+            boatStatus = "replaying • " + Math.min(boatWaypointIndex, BOAT_ROUTE.size()) + "/" + BOAT_ROUTE.size();
+            return;
+        }
+        float wantedYaw = (float)(Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
+        float difference = MathHelper.wrapDegrees(wantedYaw - client.player.getYaw());
+        client.player.setYaw(client.player.getYaw() + MathHelper.clamp(difference, -5.0f, 5.0f));
+        client.player.setPitch(0.0f);
+        client.options.forwardKey.setPressed(Math.abs(difference) < 70.0f);
+        client.options.leftKey.setPressed(difference < -7.0f);
+        client.options.rightKey.setPressed(difference > 7.0f);
+        boatControlsActive = true;
+        boatStatus = "replaying • " + boatWaypointIndex + "/" + BOAT_ROUTE.size();
+    }
+
+    private static void stopBoatReplay(MinecraftClient client, String status) {
+        if (client.options != null && boatControlsActive) {
+            client.options.forwardKey.setPressed(false);
+            client.options.leftKey.setPressed(false);
+            client.options.rightKey.setPressed(false);
+        }
+        boatControlsActive = false;
+        ENABLED.remove(Module.BOAT_REPLAY);
+        boatStatus = status;
     }
 
     /** Keeps the player at the water surface; does not alter movement on dry land. */
@@ -866,6 +1000,9 @@ public final class HauntModules {
         renderFollowAssist();
         if (client.player == null || client.world == null || client.options.hudHidden) return;
         if (isEnabled(Module.COPIER_VISUAL)) renderCopierVisual(context, client);
+        if (isEnabled(Module.BOAT_RECORDER) || isEnabled(Module.BOAT_REPLAY)) {
+            drawLine(context, "BOAT: " + boatStatus, x, y); y += 12;
+        }
         int x = 8, y = 8;
         if (isEnabled(Module.FPS)) {
             drawLine(context, "FPS: " + client.getCurrentFps(), x, y); y += 12;

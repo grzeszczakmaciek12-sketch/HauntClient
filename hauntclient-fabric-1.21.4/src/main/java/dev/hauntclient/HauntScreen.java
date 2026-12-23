@@ -137,7 +137,7 @@ public class HauntScreen extends Screen {
         ctx.drawText(textRenderer, "Zarządzaj modułami i efektami wizualnymi.", mainX, y + 98, MUTED, false);
         rounded(ctx, mainX, y + 118, mainW, 26, 7, 0xFF100D19);
         rounded(ctx, mainX + 1, y + 119, 3, 24, 2, ORANGE);
-        ctx.drawText(textRenderer, search.isEmpty() ? "⌕  SEARCH — MODUŁY..." : "⌕  " + search + "_",
+        ctx.drawText(textRenderer, search.isEmpty() ? "⌕  SZUKAJ MODUŁÓW..." : "⌕  " + search + "_",
             mainX + 10, y + 127, search.isEmpty() ? MUTED : WHITE, false);
         ctx.drawText(textRenderer, "WPISZ, ABY FILTROWAĆ", mainX + mainW - 94, y + 127, 0xFF766985, false);
 

@@ -1000,10 +1000,10 @@ public final class HauntModules {
         renderFollowAssist();
         if (client.player == null || client.world == null || client.options.hudHidden) return;
         if (isEnabled(Module.COPIER_VISUAL)) renderCopierVisual(context, client);
+        int x = 8, y = 8;
         if (isEnabled(Module.BOAT_RECORDER) || isEnabled(Module.BOAT_REPLAY)) {
             drawLine(context, "BOAT: " + boatStatus, x, y); y += 12;
         }
-        int x = 8, y = 8;
         if (isEnabled(Module.FPS)) {
             drawLine(context, "FPS: " + client.getCurrentFps(), x, y); y += 12;
         }

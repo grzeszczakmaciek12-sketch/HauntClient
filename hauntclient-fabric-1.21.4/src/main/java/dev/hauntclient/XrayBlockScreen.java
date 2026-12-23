@@ -24,7 +24,7 @@ public class XrayBlockScreen extends Screen {
     private final Screen parent;
 
     public XrayBlockScreen(Screen parent) {
-        super(Text.literal("HAUNT CLIENT • X-RAY BLOCKS"));
+        super(Text.literal("HAUNT CLIENT • BLOKI RADARU RUD"));
         this.parent = parent;
     }
 
@@ -35,8 +35,8 @@ public class XrayBlockScreen extends Screen {
         ctx.fill(x - 2, y - 2, x + w + 2, y + h + 2, PURPLE);
         ctx.fill(x, y, x + w, y + h, PANEL);
         ctx.fill(x, y, x + w, y + 43, 0xFF21132E);
-        ctx.drawText(textRenderer, "X-RAY BLOCK LIST", x + 15, y + 10, 0xFFFFFFFF, true);
-        ctx.drawText(textRenderer, "RIGHT-CLICK A BLOCK TO ADD / REMOVE", x + 15, y + 25, 0xFFD7B6FF, false);
+        ctx.drawText(textRenderer, "LISTA BLOKÓW RADARU", x + 15, y + 10, 0xFFFFFFFF, true);
+        ctx.drawText(textRenderer, "KLIKNIJ PRAWYM, ABY DODAĆ / USUNĄĆ", x + 15, y + 25, 0xFFD7B6FF, false);
 
         for (int i = 0; i < BLOCKS.length; i++) {
             int col = i % 2;
@@ -47,11 +47,11 @@ public class XrayBlockScreen extends Screen {
             ctx.fill(bx, by, bx + 192, by + 18, selected ? 0xFF563477 : CARD);
             String label = BLOCKS[i].replace('_', ' ');
             ctx.drawText(textRenderer, label, bx + 7, by + 5, 0xFFFFFFFF, false);
-            ctx.drawText(textRenderer, selected ? "ON" : "OFF", bx + 160, by + 5,
+            ctx.drawText(textRenderer, selected ? "ON" : "WYŁ.", bx + 160, by + 5,
                 selected ? 0xFFB9FFB9 : 0xFFB9A8C9, false);
         }
-        ctx.drawText(textRenderer, "Selected: " + HauntModules.getXrayBlockCount()
-            + "  •  ESC: back  •  results show blocks sent by server",
+        ctx.drawText(textRenderer, "Wybrane: " + HauntModules.getXrayBlockCount()
+            + "  •  ESC: wróć  •  wyniki pokazują bloki przesłane przez serwer",
             x + 14, y + h - 17, 0xFFB9A8C9, false);
         super.render(ctx, mouseX, mouseY, delta);
     }

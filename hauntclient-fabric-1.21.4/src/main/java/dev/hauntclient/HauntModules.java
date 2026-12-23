@@ -247,9 +247,9 @@ public final class HauntModules {
         securityScanTicks = 0;
         Path root = client.runDirectory.toPath();
         try {
-            String mods = directoryMetadata(root.resolve("mods"));
-            String configs = directoryMetadata(root.resolve("config"));
-            String signature = mods + "|" + configs;
+            String modyfikacje = directoryMetadata(root.resolve("mods"));
+            String konfiguracje = directoryMetadata(root.resolve("config"));
+            String signature = modyfikacje + "|" + configs;
             int modCount = countFiles(mods);
             int configCount = countFiles(configs);
             if (!securityBaselineReady) {
@@ -303,7 +303,7 @@ public final class HauntModules {
             return;
         }
         boatStatus = "nagrywanie trasy...";
-        client.player.sendMessage(Text.literal("§dNagrywanie trasy łodzią: nagrywanie rozpoczęte."), true);
+        client.player.sendMessage(Text.literal("§dNagrywanie trasy: rozpoczęto."), true);
     }
 
     private static void tickBoatRecorder(MinecraftClient client) {
@@ -333,7 +333,7 @@ public final class HauntModules {
                 lines.add(point.x + "," + point.y + "," + point.z + "," + point.yaw);
             Files.write(path, lines);
             boatStatus = "zapisano • " + BOAT_ROUTE.size() + " punktów";
-            if (client.player != null) client.player.sendMessage(Text.literal("§dNagrywanie trasy łodzią: zapisano trasę (" + BOAT_ROUTE.size() + " punktów)."), true);
+            if (client.player != null) client.player.sendMessage(Text.literal("§dNagrywanie trasy: zapisano trasę (" + BOAT_ROUTE.size() + " punktów)."), true);
         } catch (IOException ex) {
             boatStatus = "nie udało się zapisać trasy";
         }
@@ -369,12 +369,12 @@ public final class HauntModules {
     private static void tickBoatReplay(MinecraftClient client) {
         if (client.player == null || client.options == null
             || !(client.player.getVehicle() instanceof BoatEntity boat)) {
-            stopBoatReplay(client, "boat lost • zatrzymano");
+            stopBoatReplay(client, "łódź utracona • zatrzymano");
             return;
         }
         if (boatWaypointIndex >= BOAT_ROUTE.size()) {
-            stopBoatReplay(client, "finish reached • zatrzymano");
-            client.player.sendMessage(Text.literal("§dOdtwarzanie trasy łodzią: meta osiągnięta, łódka zatrzymana."), true);
+            stopBoatReplay(client, "meta osiągnięta • zatrzymano");
+            client.player.sendMessage(Text.literal("§dOdtwarzanie trasy: osiągnięto metę, łódź zatrzymana."), true);
             return;
         }
         BoatWaypoint target = BOAT_ROUTE.get(boatWaypointIndex);
@@ -1018,7 +1018,7 @@ public final class HauntModules {
                 + (client.options.leftKey.isPressed() ? "[A]" : " A ")
                 + (client.options.backKey.isPressed() ? "[S]" : " S ")
                 + (client.options.rightKey.isPressed() ? "[D]" : " D ")
-                + (client.options.jumpKey.isPressed() ? " [SPACE]" : "  SPACE ");
+                + (client.options.jumpKey.isPressed() ? " [SPACJA]" : "  SPACJA ");
             drawLine(context, keys, x, y); y += 12;
         }
         if (isEnabled(Module.XRAY)) {
@@ -1028,13 +1028,13 @@ public final class HauntModules {
         if (isEnabled(Module.BLOCK_INSPECTOR) && client.crosshairTarget instanceof net.minecraft.util.hit.BlockHitResult hit) {
             var state = client.world.getBlockState(hit.getBlockPos());
             String id = net.minecraft.registry.Registries.BLOCK.getId(state.getBlock()).toString();
-            drawLine(context, "BLOCK: " + id, x, y); y += 12;
+            drawLine(context, "BLOK: " + id, x, y); y += 12;
         }
                 if (isEnabled(Module.AIM_ASSIST)) {
             if (followTarget != null) {
                 drawLine(context, "ASYSTENT CEL. : " + followTarget.getName().getString() + "  " + String.format(java.util.Locale.ROOT, "%.1fm", client.player.distanceTo(followTarget)), x, y);
             } else {
-                drawLine(context, "ASYSTENT CEL. : waiting for a hostile mob", x, y);
+                drawLine(context, "ASYSTENT CEL.: oczekiwanie na wrogiego moba", x, y);
             }
             y += 12;
         }
@@ -1043,7 +1043,7 @@ public final class HauntModules {
                 drawLine(context, "ŚLEDZENIE GRACZA: " + trackedPlayer.getName().getString() + "  "
                     + String.format(java.util.Locale.ROOT, "%.1fm", client.player.distanceTo(trackedPlayer)), x, y);
             } else {
-                drawLine(context, "ŚLEDZENIE GRACZA: no visible players nearby", x, y);
+                drawLine(context, "ŚLEDZENIE GRACZA: brak widocznych graczy w pobliżu", x, y);
             }
             y += 12;
         }

@@ -46,38 +46,38 @@ import java.io.IOException;
 
 public final class HauntModules {
     public enum Module {
-        FULLBRIGHT("Fullbright", "Maximum vanilla brightness", Category.RENDER),
-        FPS_BOOST("FPS Boost", "Disable entity shadows for a lighter render load", Category.RENDER),
-        CUSTOM_CROSSHAIR("Custom Crosshair", "Draw a clean purple custom reticle", Category.HUD),
-        TRACERS("Tracers", "Draw lines to nearby players only", Category.RENDER),
-        ITEM_ESP("Item ESP", "Highlight dropped items; RMB changes color", Category.RENDER),
-        BLOCK_ESP("Block ESP", "Outline the block under your crosshair and draw a line to it", Category.RENDER),
-        NAMETAGS("NameTags", "Show held item names above players, without player names", Category.RENDER),
-        AUTO_FISH("Auto Fish", "Automatically reels in bites and casts again", Category.PLAYER),
-        CPS_COUNTER("CPS Counter", "Show recent mouse clicks per second", Category.HUD),
-        XRAY("X-Ray Radar", "Radar for ore blocks sent by the server", Category.RENDER),
-        COORDINATES("Coordinates", "Show XYZ and dimension", Category.HUD),
-        FPS("FPS Counter", "Show current frame rate", Category.HUD),
-        KEYSTROKES("Keystrokes", "Show movement key states", Category.HUD),
-        ARMOR_HUD("Armor HUD", "Show equipped armor", Category.PLAYER),
-        TOGGLE_SPRINT("Toggle Sprint", "Sprint while moving forward", Category.MOVEMENT),
-        AUTOWALK("AutoWalk", "Automatically walk forward while enabled", Category.MOVEMENT),
-        JESUS("Jesus", "Keeps the player buoyant at the water surface", Category.MOVEMENT),
-        FLY("Fly", "Flight only when the server grants flight permission", Category.MOVEMENT),
-        BLOCK_INSPECTOR("Block Inspector", "Show the block currently under your crosshair", Category.WORLD),
-        AIM_ASSIST("Aim Assist", "Smoothly tracks nearby hostile mobs; no player targeting or attacks", Category.COMBAT),
-        KILL_AURA("Kill Aura", "Attacks nearby hostile mobs and training dummies; never targets players", Category.COMBAT),
-        PLAYER_TRACKER("Player Tracker", "Tracks the nearest visible player without attacking", Category.COMBAT),
-        SECURITY_MONITOR("Security Monitor", "Locally monitors mod and config file changes; never uploads data", Category.WORLD),
-        COPIER_VISUAL("Copier Visual", "Client-side copier animation only; creates no items and sends no inventory actions", Category.WORLD),
-        XCARRY("XCarry", "Keep crafting-grid items when closing inventory", Category.PLAYER),
-        FREECAM("Freecam", "Move the camera while your player stays still", Category.MOVEMENT),
-        AUTO_TOOLS("Auto Tools", "Automatically select the best hotbar tool for the block you mine", Category.PLAYER),
-        AUTO_EAT("Auto Eat", "Automatically eat from your hotbar when hunger is low", Category.PLAYER),
-        AUTO_TOTEM("Auto Totem", "Moves a totem from inventory into the offhand", Category.PLAYER),
-        FREELOOK("Freelook", "Look around without rotating your player", Category.RENDER),
-        BOAT_RECORDER("Boat Recorder", "Record your boat route; toggling off saves it locally", Category.MOVEMENT),
-        BOAT_REPLAY("Boat Replay", "Automatically steer a boat along the saved route; stops at the finish", Category.MOVEMENT);
+        FULLBRIGHT("Pełna jasność", "Maksymalna jasność w grze", Category.RENDER),
+        FPS_BOOST("Więcej FPS", "Wyłącza cienie bytów, aby odciążyć renderowanie", Category.RENDER),
+        CUSTOM_CROSSHAIR("Celownik niestandardowy", "Wyświetla fioletowy celownik", Category.HUD),
+        TRACERS("Namierzanie liniami", "Rysuje linie do pobliskich graczy", Category.RENDER),
+        ITEM_ESP("Podświetlanie przedmiotów", "Podświetla upuszczone przedmioty; prawy przycisk zmienia kolor", Category.RENDER),
+        BLOCK_ESP("Podświetlanie bloków", "Obrysowuje blok pod celownikiem i prowadzi do niego linię", Category.RENDER),
+        NAMETAGS("Etykiety przedmiotów", "Pokazuje nazwy trzymanych przedmiotów nad graczami", Category.RENDER),
+        AUTO_FISH("Automatyczne łowienie", "Automatycznie wyciąga rybę i zarzuca wędkę ponownie", Category.PLAYER),
+        CPS_COUNTER("Licznik CPS", "Pokazuje liczbę kliknięć myszy na sekundę", Category.HUD),
+        XRAY("Radar rud", "Radar rud na podstawie bloków przesłanych przez serwer", Category.RENDER),
+        COORDINATES("Współrzędne", "Pokazuje współrzędne XYZ i wymiar", Category.HUD),
+        FPS("Licznik FPS", "Pokazuje aktualną liczbę klatek na sekundę", Category.HUD),
+        KEYSTROKES("Wciśnięte klawisze", "Pokazuje stan klawiszy ruchu", Category.HUD),
+        ARMOR_HUD("Pasek pancerza", "Pokazuje założony pancerz", Category.PLAYER),
+        TOGGLE_SPRINT("Przełącznik sprintu", "Biegnie podczas poruszania się do przodu", Category.MOVEMENT),
+        AUTOWALK("Automatyczny marsz", "Automatycznie porusza postać do przodu", Category.MOVEMENT),
+        JESUS("Chodzenie po wodzie", "Utrzymuje postać na powierzchni wody", Category.MOVEMENT),
+        FLY("Latanie", "Latanie tylko wtedy, gdy serwer na nie zezwala", Category.MOVEMENT),
+        BLOCK_INSPECTOR("Informacje o bloku", "Pokazuje blok znajdujący się pod celownikiem", Category.WORLD),
+        AIM_ASSIST("Asystent celowania", "Płynnie śledzi pobliskie wrogie moby; nie namierza ani nie atakuje graczy", Category.COMBAT),
+        KILL_AURA("Aura ataku", "Atakuje pobliskie wrogie moby i manekiny treningowe; nie atakuje graczy", Category.COMBAT),
+        PLAYER_TRACKER("Śledzenie graczy", "Śledzi najbliższego widocznego gracza bez atakowania", Category.COMBAT),
+        SECURITY_MONITOR("Monitor bezpieczeństwa", "Lokalnie wykrywa zmiany plików moda i konfiguracji; niczego nie wysyła", Category.WORLD),
+        COPIER_VISUAL("Wizualna kopiarka", "Wyłącznie animacja po stronie klienta; nie tworzy przedmiotów ani nie wykonuje operacji ekwipunku", Category.WORLD),
+        XCARRY("Zachowanie przedmiotów w craftingu", "Zachowuje przedmioty w polu craftingu po zamknięciu ekwipunku", Category.PLAYER),
+        FREECAM("Swobodna kamera", "Pozwala poruszać kamerą bez poruszania postacią", Category.MOVEMENT),
+        AUTO_TOOLS("Automatyczny dobór narzędzi", "Automatycznie wybiera najlepsze narzędzie z paska", Category.PLAYER),
+        AUTO_EAT("Automatyczne jedzenie", "Automatycznie je z paska, gdy poziom głodu jest niski", Category.PLAYER),
+        AUTO_TOTEM("Automatyczny totem", "Przenosi totem z ekwipunku do drugiej ręki", Category.PLAYER),
+        FREELOOK("Swobodne rozglądanie", "Pozwala się rozglądać bez obracania postaci", Category.RENDER),
+        BOAT_RECORDER("Nagrywanie trasy łodzią", "Nagrywa trasę łodzi; wyłączenie zapisuje ją lokalnie", Category.MOVEMENT),
+        BOAT_REPLAY("Odtwarzanie trasy łodzią", "Automatycznie prowadzi łódź po zapisanej trasie i zatrzymuje ją na końcu", Category.MOVEMENT);
 
         public final String title, description;
         public final Category category;
@@ -109,15 +109,15 @@ public final class HauntModules {
     private static boolean previousLeftDown;
     private static boolean previousRightDown;
     private static final Deque<Long> CLICK_TIMES = new ArrayDeque<>();
-    private static boolean previousAllowFlying;
-    private static boolean previousFlying;
+    private static boolean previousAllowLatanieing;
+    private static boolean previousLatanieing;
     private static int scanIndex;
     private static BlockPos scanOrigin;
     private static HostileEntity followTarget;
     private static PlayerEntity trackedPlayer;
     private static int securityScanTicks;
     private static boolean securityBaselineReady;
-    private static String securityStatus = "waiting for local scan";
+    private static String securityStatus = "oczekiwanie na lokalne skanowanie";
     private static String securitySignature = "";
     private static ArmorStandEntity freecamCamera;
     private static boolean autoEatUsing;
@@ -130,7 +130,7 @@ public final class HauntModules {
     private static final List<BoatWaypoint> BOAT_ROUTE = new ArrayList<>();
     private static int boatRecordTicks;
     private static int boatWaypointIndex;
-    private static String boatStatus = "no saved route";
+    private static String boatStatus = "brak zapisanej trasy";
     private static boolean boatControlsActive;
     private record BoatWaypoint(double x, double y, double z, float yaw) {}
     private static boolean autoFishHasCast;
@@ -151,8 +151,8 @@ public final class HauntModules {
 
     public static void toggle(Module module) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (module == Module.FLY && client.player != null && !client.player.getAbilities().allowFlying) {
-            client.player.sendMessage(net.minecraft.text.Text.literal("§cSerwer nie przyznał uprawnienia do latania."), true);
+        if (module == Module.FLY && client.player != null && !client.player.getAbilities().allowLatanieing) {
+            client.player.sendMessage(net.minecraft.text.Text.literal("§cSerwer nie zezwolił na latanie."), true);
             return;
         }
         if (ENABLED.remove(module)) {
@@ -162,19 +162,19 @@ public final class HauntModules {
             }
             if (module == Module.FLY && client.player != null) {
                 var abilities = client.player.getAbilities();
-                abilities.flying = previousFlying && abilities.allowFlying;
+                abilities.flying = previousLatanieing && abilities.allowLatanieing;
             }
             if (module == Module.XRAY) { ORE_RESULTS.clear(); scanIndex = 0; scanOrigin = null; }
             if (module == Module.AUTO_FISH) { autoFishHasCast = false; autoFishRecastPending = false; previousBobberY = Double.NaN; }
-            if (module == Module.FREECAM) stopFreecam(client);
+            if (module == Module.FREECAM) stopSwobodna kamera(client);
             if (module == Module.AUTO_EAT) stopAutoEat(client);
-            if (module == Module.FREELOOK) Freelook.stop(client);
+            if (module == Module.FREELOOK) Swobodne rozglądanie.stop(client);
             if (module == Module.BOAT_RECORDER) finishBoatRecording(client);
-            if (module == Module.BOAT_REPLAY) stopBoatReplay(client, "stopped");
+            if (module == Module.BOAT_REPLAY) stopBoatReplay(client, "zatrzymano");
             if (module == Module.AUTOWALK && client.options != null) client.options.forwardKey.setPressed(false);
         } else {
             ENABLED.add(module);
-            if (module == Module.FREELOOK) Freelook.start(client);
+            if (module == Module.FREELOOK) Swobodne rozglądanie.start(client);
             if (module == Module.BOAT_RECORDER) startBoatRecording(client);
             if (module == Module.BOAT_REPLAY) startBoatReplay(client);
             if (module == Module.FULLBRIGHT && client.options != null) {
@@ -184,8 +184,8 @@ public final class HauntModules {
             }
             if (module == Module.FLY && client.player != null) {
                 var abilities = client.player.getAbilities();
-                previousAllowFlying = abilities.allowFlying;
-                previousFlying = abilities.flying;
+                previousAllowLatanieing = abilities.allowLatanieing;
+                previousLatanieing = abilities.flying;
                 // Never grant flight locally: the server must allow it first.
                 abilities.flying = true;
             }
@@ -201,16 +201,16 @@ public final class HauntModules {
         }
         if (isEnabled(Module.BOAT_RECORDER)) tickBoatRecorder(client);
         if (isEnabled(Module.BOAT_REPLAY)) tickBoatReplay(client);
-        if (isEnabled(Module.JESUS)) tickJesus(client);
-        if (isEnabled(Module.FREECAM)) tickFreecam(client);
-        if (isEnabled(Module.FREELOOK)) Freelook.tick(client);
+        if (isEnabled(Module.JESUS)) tickChodzenie po wodzie(client);
+        if (isEnabled(Module.FREECAM)) tickSwobodna kamera(client);
+        if (isEnabled(Module.FREELOOK)) Swobodne rozglądanie.tick(client);
         if (isEnabled(Module.AUTO_TOOLS)) tickAutoTools(client);
         if (isEnabled(Module.AUTO_TOTEM)) tickAutoTotem(client);
         if (isEnabled(Module.AUTO_EAT)) tickAutoEat(client);
         else if (autoEatUsing) stopAutoEat(client);
-        if (isEnabled(Module.FLY) && client.player != null && !client.player.getAbilities().allowFlying) {
+        if (isEnabled(Module.FLY) && client.player != null && !client.player.getAbilities().allowLatanieing) {
             ENABLED.remove(Module.FLY);
-            client.player.sendMessage(net.minecraft.text.Text.literal("§cSerwer odebrał uprawnienie do latania."), true);
+            client.player.sendMessage(net.minecraft.text.Text.literal("§cSerwer odebrał zgodę na latanie."), true);
         }
         if (isEnabled(Module.CPS_COUNTER) && client.getWindow() != null) {
             long window = client.getWindow().getHandle();
@@ -255,15 +255,15 @@ public final class HauntModules {
             if (!securityBaselineReady) {
                 securitySignature = signature;
                 securityBaselineReady = true;
-                securityStatus = "local scan OK | mods " + modCount + " | configs " + configCount;
+                securityStatus = "lokalne skanowanie OK | modyfikacje " + modCount + " | konfiguracje " + configCount;
             } else if (!securitySignature.equals(signature)) {
                 securitySignature = signature;
-                securityStatus = "file changes detected | mods " + modCount + " | configs " + configCount;
+                securityStatus = "wykryto zmiany plików | modyfikacje " + modCount + " | konfiguracje " + configCount;
             } else {
-                securityStatus = "no file changes | mods " + modCount + " | configs " + configCount;
+                securityStatus = "brak zmian plików | modyfikacje " + modCount + " | konfiguracje " + configCount;
             }
         } catch (IOException ex) {
-            securityStatus = "could not scan mods/config folders";
+            securityStatus = "nie udało się przeskanować folderów modyfikacji/konfiguracji";
         }
     }
 
@@ -298,17 +298,17 @@ public final class HauntModules {
         boatRecordTicks = 0;
         if (client.player == null || !(client.player.getVehicle() instanceof BoatEntity)) {
             ENABLED.remove(Module.BOAT_RECORDER);
-            boatStatus = "enter a boat first";
-            if (client.player != null) client.player.sendMessage(Text.literal("§cWejdź do łódki, aby nagrać trasę."), true);
+            boatStatus = "najpierw wsiądź do łodzi";
+            if (client.player != null) client.player.sendMessage(Text.literal("§cWsiądź do łodzi, aby nagrać trasę."), true);
             return;
         }
-        boatStatus = "recording route...";
-        client.player.sendMessage(Text.literal("§dBoat Recorder: nagrywanie rozpoczęte."), true);
+        boatStatus = "nagrywanie trasy...";
+        client.player.sendMessage(Text.literal("§dNagrywanie trasy łodzią: nagrywanie rozpoczęte."), true);
     }
 
     private static void tickBoatRecorder(MinecraftClient client) {
         if (client.player == null || !(client.player.getVehicle() instanceof BoatEntity boat)) {
-            boatStatus = "recording paused - enter boat";
+            boatStatus = "nagrywanie wstrzymane — wsiądź do łodzi";
             return;
         }
         if (++boatRecordTicks % 5 != 0) return;
@@ -316,13 +316,13 @@ public final class HauntModules {
         BoatWaypoint last = BOAT_ROUTE.isEmpty() ? null : BOAT_ROUTE.get(BOAT_ROUTE.size() - 1);
         if (last == null || Math.pow(pos.x-last.x,2)+Math.pow(pos.y-last.y,2)+Math.pow(pos.z-last.z,2) >= 0.45) {
             BOAT_ROUTE.add(new BoatWaypoint(pos.x, pos.y, pos.z, boat.getYaw()));
-            boatStatus = "recording • " + BOAT_ROUTE.size() + " points";
+            boatStatus = "nagrywanie • " + BOAT_ROUTE.size() + " punktów";
         }
     }
 
     private static void finishBoatRecording(MinecraftClient client) {
         if (BOAT_ROUTE.size() < 2) {
-            boatStatus = "route too short";
+            boatStatus = "trasa jest za krótka";
             return;
         }
         try {
@@ -332,23 +332,23 @@ public final class HauntModules {
             for (BoatWaypoint point : BOAT_ROUTE)
                 lines.add(point.x + "," + point.y + "," + point.z + "," + point.yaw);
             Files.write(path, lines);
-            boatStatus = "saved • " + BOAT_ROUTE.size() + " points";
-            if (client.player != null) client.player.sendMessage(Text.literal("§dBoat Recorder: zapisano trasę (" + BOAT_ROUTE.size() + " punktów)."), true);
+            boatStatus = "zapisano • " + BOAT_ROUTE.size() + " punktów";
+            if (client.player != null) client.player.sendMessage(Text.literal("§dNagrywanie trasy łodzią: zapisano trasę (" + BOAT_ROUTE.size() + " punktów)."), true);
         } catch (IOException ex) {
-            boatStatus = "could not save route";
+            boatStatus = "nie udało się zapisać trasy";
         }
     }
 
     private static void startBoatReplay(MinecraftClient client) {
         if (client.player == null || !(client.player.getVehicle() instanceof BoatEntity)) {
             ENABLED.remove(Module.BOAT_REPLAY);
-            boatStatus = "enter a boat first";
-            if (client.player != null) client.player.sendMessage(Text.literal("§cWsiądź do łódki przed startem trasy."), true);
+            boatStatus = "najpierw wsiądź do łodzi";
+            if (client.player != null) client.player.sendMessage(Text.literal("§cWsiądź do łodzi przed rozpoczęciem trasy."), true);
             return;
         }
         try {
             Path path = boatRoutePath(client);
-            if (!Files.isRegularFile(path)) throw new IOException("route missing");
+            if (!Files.isRegularFile(path)) throw new IOException("brak zapisanej trasy");
             BOAT_ROUTE.clear();
             for (String line : Files.readAllLines(path)) {
                 String[] p = line.split(",");
@@ -356,25 +356,25 @@ public final class HauntModules {
                 BOAT_ROUTE.add(new BoatWaypoint(Double.parseDouble(p[0]), Double.parseDouble(p[1]),
                     Double.parseDouble(p[2]), Float.parseFloat(p[3])));
             }
-            if (BOAT_ROUTE.size() < 2) throw new IOException("route too short");
+            if (BOAT_ROUTE.size() < 2) throw new IOException("trasa jest za krótka");
             boatWaypointIndex = 1;
-            boatStatus = "replaying • 0/" + BOAT_ROUTE.size();
+            boatStatus = "odtwarzanie • 0/" + BOAT_ROUTE.size();
         } catch (Exception ex) {
             ENABLED.remove(Module.BOAT_REPLAY);
-            boatStatus = "no valid saved route";
-            client.player.sendMessage(Text.literal("§cBrak poprawnej zapisanej trasy łódki."), true);
+            boatStatus = "brak prawidłowej zapisanej trasy";
+            client.player.sendMessage(Text.literal("§cBrak prawidłowo zapisanej trasy łodzi."), true);
         }
     }
 
     private static void tickBoatReplay(MinecraftClient client) {
         if (client.player == null || client.options == null
             || !(client.player.getVehicle() instanceof BoatEntity boat)) {
-            stopBoatReplay(client, "boat lost • stopped");
+            stopBoatReplay(client, "boat lost • zatrzymano");
             return;
         }
         if (boatWaypointIndex >= BOAT_ROUTE.size()) {
-            stopBoatReplay(client, "finish reached • stopped");
-            client.player.sendMessage(Text.literal("§dBoat Replay: meta osiągnięta, łódka zatrzymana."), true);
+            stopBoatReplay(client, "finish reached • zatrzymano");
+            client.player.sendMessage(Text.literal("§dOdtwarzanie trasy łodzią: meta osiągnięta, łódka zatrzymana."), true);
             return;
         }
         BoatWaypoint target = BOAT_ROUTE.get(boatWaypointIndex);
@@ -383,7 +383,7 @@ public final class HauntModules {
         double distance = Math.sqrt(dx*dx + dz*dz);
         if (distance < 1.7) {
             boatWaypointIndex++;
-            boatStatus = "replaying • " + Math.min(boatWaypointIndex, BOAT_ROUTE.size()) + "/" + BOAT_ROUTE.size();
+            boatStatus = "odtwarzanie • " + Math.min(boatWaypointIndex, BOAT_ROUTE.size()) + "/" + BOAT_ROUTE.size();
             return;
         }
         float wantedYaw = (float)(Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
@@ -394,7 +394,7 @@ public final class HauntModules {
         client.options.leftKey.setPressed(difference < -7.0f);
         client.options.rightKey.setPressed(difference > 7.0f);
         boatControlsActive = true;
-        boatStatus = "replaying • " + boatWaypointIndex + "/" + BOAT_ROUTE.size();
+        boatStatus = "odtwarzanie • " + boatWaypointIndex + "/" + BOAT_ROUTE.size();
     }
 
     private static void stopBoatReplay(MinecraftClient client, String status) {
@@ -409,7 +409,7 @@ public final class HauntModules {
     }
 
     /** Keeps the player at the water surface; does not alter movement on dry land. */
-    private static void tickJesus(MinecraftClient client) {
+    private static void tickChodzenie po wodzie(MinecraftClient client) {
         if (client.player == null || client.world == null || client.currentScreen != null) return;
         var player = client.player;
         if (player.isTouchingWater() && !player.isSubmergedInWater()
@@ -535,9 +535,9 @@ public final class HauntModules {
     }
 
     /** Starts a detached client-side camera; the real player is held at the starting position. */
-    private static void tickFreecam(MinecraftClient client) {
+    private static void tickSwobodna kamera(MinecraftClient client) {
         if (client.player == null || client.world == null) {
-            if (freecamCamera != null) stopFreecam(client);
+            if (freecamCamera != null) stopSwobodna kamera(client);
             return;
         }
         PlayerEntity player = client.player;
@@ -585,7 +585,7 @@ public final class HauntModules {
             freecamCamera.getZ() + dz);
     }
 
-    private static void stopFreecam(MinecraftClient client) {
+    private static void stopSwobodna kamera(MinecraftClient client) {
         if (freecamCamera != null) {
             if (client.getCameraEntity() == freecamCamera && client.player != null)
                 client.setCameraEntity(client.player);
@@ -859,11 +859,11 @@ public final class HauntModules {
 
     public static void registerHud() {
         HudRenderCallback.EVENT.register((context, tickCounter) -> renderHud(context));
-        WorldRenderEvents.AFTER_ENTITIES.register(HauntModules::renderTracers);
+        WorldRenderEvents.AFTER_ENTITIES.register(HauntModules::renderNamierzanie liniami);
     }
 
     /** World-space visual lines to nearby living entities; does not interact with targets. */
-    private static void renderTracers(WorldRenderContext context) {
+    private static void renderNamierzanie liniami(WorldRenderContext context) {
         if ((!isEnabled(Module.TRACERS) && !isEnabled(Module.BLOCK_ESP)
             && !isEnabled(Module.ITEM_ESP) && !isEnabled(Module.NAMETAGS))
             || context.world() == null || context.matrixStack() == null
@@ -1002,7 +1002,7 @@ public final class HauntModules {
         if (isEnabled(Module.COPIER_VISUAL)) renderCopierVisual(context, client);
         int x = 8, y = 8;
         if (isEnabled(Module.BOAT_RECORDER) || isEnabled(Module.BOAT_REPLAY)) {
-            drawLine(context, "BOAT: " + boatStatus, x, y); y += 12;
+            drawLine(context, "ŁÓDŹ: " + boatStatus, x, y); y += 12;
         }
         if (isEnabled(Module.FPS)) {
             drawLine(context, "FPS: " + client.getCurrentFps(), x, y); y += 12;
@@ -1022,7 +1022,7 @@ public final class HauntModules {
             drawLine(context, keys, x, y); y += 12;
         }
         if (isEnabled(Module.XRAY)) {
-            drawLine(context, "X-RAY RADAR • SERVER-SENT BLOCKS ONLY", x, y); y += 12;
+            drawLine(context, "RADAR RUD • TYLKO BLOKI PRZESŁANE PRZEZ SERWER", x, y); y += 12;
             for (String ore : ORE_RESULTS) { drawLine(context, ore, x, y); y += 12; }
         }
         if (isEnabled(Module.BLOCK_INSPECTOR) && client.crosshairTarget instanceof net.minecraft.util.hit.BlockHitResult hit) {
@@ -1032,18 +1032,18 @@ public final class HauntModules {
         }
                 if (isEnabled(Module.AIM_ASSIST)) {
             if (followTarget != null) {
-                drawLine(context, "AIM ASSIST: " + followTarget.getName().getString() + "  " + String.format(java.util.Locale.ROOT, "%.1fm", client.player.distanceTo(followTarget)), x, y);
+                drawLine(context, "ASYSTENT CEL. : " + followTarget.getName().getString() + "  " + String.format(java.util.Locale.ROOT, "%.1fm", client.player.distanceTo(followTarget)), x, y);
             } else {
-                drawLine(context, "AIM ASSIST: waiting for a hostile mob", x, y);
+                drawLine(context, "ASYSTENT CEL. : waiting for a hostile mob", x, y);
             }
             y += 12;
         }
         if (isEnabled(Module.PLAYER_TRACKER)) {
             if (trackedPlayer != null) {
-                drawLine(context, "PLAYER TRACKER: " + trackedPlayer.getName().getString() + "  "
+                drawLine(context, "ŚLEDZENIE GRACZA: " + trackedPlayer.getName().getString() + "  "
                     + String.format(java.util.Locale.ROOT, "%.1fm", client.player.distanceTo(trackedPlayer)), x, y);
             } else {
-                drawLine(context, "PLAYER TRACKER: no visible players nearby", x, y);
+                drawLine(context, "ŚLEDZENIE GRACZA: no visible players nearby", x, y);
             }
             y += 12;
         }
@@ -1051,7 +1051,7 @@ public final class HauntModules {
             drawLine(context, "CPS: " + CLICK_TIMES.size(), x, y); y += 12;
         }
         if (isEnabled(Module.SECURITY_MONITOR)) {
-            drawLine(context, "SECURITY MONITOR: " + securityStatus, x, y); y += 12;
+            drawLine(context, "MONITOR BEZPIECZEŃSTWA: " + securityStatus, x, y); y += 12;
         }
         if (isEnabled(Module.CUSTOM_CROSSHAIR)) {
             int cx = context.getScaledWindowWidth() / 2;
@@ -1092,8 +1092,8 @@ public final class HauntModules {
         context.fill(x + 1, y + 1, x + w - 1, y + 42, 0xFF1B102A);
         context.fill(x + 1, y + 41, x + w - 1, y + 43, purple);
 
-        context.drawText(client.textRenderer, "✦  KOPIARKA", x + 18, y + 14, pale, true);
-        context.drawText(client.textRenderer, "WIZUALNA SYMULACJA KOPIOWANIA", x + 18, y + 29, 0xFFBDA9D5, false);
+        context.drawText(client.textRenderer, "✦  WIZUALNA KOPIARKA", x + 18, y + 14, pale, true);
+        context.drawText(client.textRenderer, "WIZUALNA ANIMACJA KOPIOWANIA", x + 18, y + 29, 0xFFBDA9D5, false);
         context.drawText(client.textRenderer, "×", x + w - 22, y + 13, pale, true);
 
         ItemStack held = client.player.getMainHandStack();
@@ -1122,7 +1122,7 @@ public final class HauntModules {
         int fillW = Math.max(12, Math.round((barW - 4) * phase));
         context.fill(barX + 2, barY + 2, barX + 2 + fillW, barY + 7, purple);
         context.drawCenteredTextWithShadow(client.textRenderer,
-            "Kopiowanie wizualne...  •  TYLKO EFEKT", x + w / 2, y + 190, pale);
+            "Animacja kopiowania...  •  TYLKO EFEKT", x + w / 2, y + 190, pale);
     }
 
     private static void drawLine(DrawContext context, String text, int x, int y) {

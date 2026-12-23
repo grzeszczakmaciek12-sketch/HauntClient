@@ -33,6 +33,17 @@ public class HauntScreen extends Screen {
 
     public HauntScreen() { super(Text.literal("HauntClient")); }
 
+    private String categoryTitle(HauntModules.Category category) {
+        return switch (category) {
+            case HUD -> "EKRAN";
+            case RENDER -> "RENDEROWANIE";
+            case PLAYER -> "GRACZ";
+            case MOVEMENT -> "RUCH";
+            case WORLD -> "ŚWIAT";
+            case COMBAT -> "WALKA";
+        };
+    }
+
     private List<HauntModules.Module> visibleModules() {
         List<HauntModules.Module> list = new ArrayList<>();
         String query = search.toLowerCase(Locale.ROOT);
@@ -99,8 +110,8 @@ public class HauntScreen extends Screen {
         rounded(ctx, x + 1, y + 66, side, h - 67, 7, 0xFF171323);
         drawPumpkin(ctx, x + 16, y + 16, 4);
         ctx.drawText(textRenderer, "HAUNT CLIENT", x + 62, y + 16, WHITE, true);
-        ctx.drawText(textRenderer, "PURPLE EDITION  /  1.21.4", x + 63, y + 31, GOLD, false);
-        ctx.drawText(textRenderer, "VISUAL CLIENT INTERFACE", x + 63, y + 45, MUTED, false);
+        ctx.drawText(textRenderer, "FIOLETOWA EDYCJA  /  1.21.4", x + 63, y + 31, GOLD, false);
+        ctx.drawText(textRenderer, "WYGLĄD KLIENTA", x + 63, y + 45, MUTED, false);
         drawStar(ctx, x + w - 105, y + 19, GOLD);
         drawStar(ctx, x + w - 83, y + 39, PURPLE);
         drawPumpkin(ctx, x + w - 48, y + 18, 3);
@@ -115,20 +126,20 @@ public class HauntScreen extends Screen {
             rounded(ctx, x + 9, top, side - 18, 21, 7,
                 active ? 0xFF65405B : (hover ? 0xFF352941 : 0xFF211B30));
             if (active) rounded(ctx, x + 12, top + 4, 3, 13, 2, ORANGE);
-            ctx.drawText(textRenderer, category.name(), x + 22, top + 7,
+            ctx.drawText(textRenderer, categoryTitle(category), x + 22, top + 7,
                 active ? WHITE : MUTED, active);
             catY += 25;
         }
 
         int mainX = x + side + 14;
         int mainW = w - side - 28;
-        ctx.drawText(textRenderer, selected.name() + " MODULES", mainX, y + 83, WHITE, true);
-        ctx.drawText(textRenderer, "Manage modules and visual effects.", mainX, y + 98, MUTED, false);
+        ctx.drawText(textRenderer, selected.name() + " — MODUŁY", mainX, y + 83, WHITE, true);
+        ctx.drawText(textRenderer, "Zarządzaj modułami i efektami wizualnymi.", mainX, y + 98, MUTED, false);
         rounded(ctx, mainX, y + 118, mainW, 26, 7, 0xFF100D19);
         rounded(ctx, mainX + 1, y + 119, 3, 24, 2, ORANGE);
-        ctx.drawText(textRenderer, search.isEmpty() ? "⌕  SEARCH MODULES..." : "⌕  " + search + "_",
+        ctx.drawText(textRenderer, search.isEmpty() ? "⌕  SEARCH — MODUŁY..." : "⌕  " + search + "_",
             mainX + 10, y + 127, search.isEmpty() ? MUTED : WHITE, false);
-        ctx.drawText(textRenderer, "TYPE TO FILTER", mainX + mainW - 94, y + 127, 0xFF766985, false);
+        ctx.drawText(textRenderer, "WPISZ, ABY FILTROWAĆ", mainX + mainW - 94, y + 127, 0xFF766985, false);
 
         List<HauntModules.Module> modules = visibleModules();
         int cardW = (mainW - 8) / 2;
@@ -173,22 +184,22 @@ public class HauntScreen extends Screen {
             rounded(ctx, bindLeft + 1, top + 31, 2, 7, 1,
                 bindingModule == module ? GOLD : 0xFF6C587D);
             String bindLabel = bindingModule == module
-                ? "LISTENING... PRESS A KEY"
-                : "BIND  [" + HauntClient.getModuleBindName(module) + "]";
+                ? "OCZEKIWANIE... NACIŚNIJ KLAWISZ"
+                : "SKRÓT  [" + HauntClient.getModuleBindName(module) + "]";
             ctx.drawText(textRenderer, bindLabel, bindLeft + 6, top + 31,
                 bindingModule == module ? GOLD : 0xFFB7A9C8, false);
         }
 
         if (modules.isEmpty())
-            ctx.drawCenteredTextWithShadow(textRenderer, "NO SPIRITS FOUND",
+            ctx.drawCenteredTextWithShadow(textRenderer, "NIE ZNALEZIONO MODUŁÓW",
                 mainX + mainW / 2, y + 190, MUTED);
         ctx.disableScissor();
 
         rounded(ctx, x + 1, y + h - 30, w - 2, 29, 7, 0xFF171323);
         drawPumpkin(ctx, x + 14, y + h - 23, 2);
-        ctx.drawText(textRenderer, "LMB: TOGGLE  •  CLICK BIND FIELD: SET KEY  •  ESC: CLOSE",
+        ctx.drawText(textRenderer, "LEWY: WŁĄCZ/WYŁĄCZ  •  KLIKNIJ POLE SKRÓTU: USTAW KLAWISZ  •  ESC: ZAMKNIJ",
             x + 37, y + h - 19, MUTED, false);
-        ctx.drawText(textRenderer, "HAUNTCLIENT  •  PURPLE UI",
+        ctx.drawText(textRenderer, "HAUNTCLIENT  •  FIOLETOWY MOTYW",
             x + w - 204, y + h - 19, 0xFFB77A58, false);
         super.render(ctx, mouseX, mouseY, delta);
     }

@@ -77,7 +77,8 @@ public final class HauntModules {
         AUTO_TOTEM("Automatyczny totem", "Przenosi totem z ekwipunku do drugiej ręki", Category.PLAYER),
         FREELOOK("Swobodne rozglądanie", "Pozwala się rozglądać bez obracania postaci", Category.RENDER),
         BOAT_RECORDER("Nagrywanie trasy łodzią", "Nagrywa trasę łodzi; wyłączenie zapisuje ją lokalnie", Category.MOVEMENT),
-        BOAT_REPLAY("Odtwarzanie trasy łodzią", "Automatycznie prowadzi łódź po zapisanej trasie i zatrzymuje ją na końcu", Category.MOVEMENT);
+        BOAT_REPLAY("Odtwarzanie trasy łodzią", "Automatycznie prowadzi łódź po zapisanej trasie i zatrzymuje ją na końcu", Category.MOVEMENT),
+        AUTO_MARKET("Obserwator rynku", "Wykrywa nowe oferty w otwartym /ah i pokazuje ich ceny; zakup potwierdzasz ręcznie", Category.PLAYER);
 
         public final String title, description;
         public final Category category;
@@ -132,6 +133,9 @@ public final class HauntModules {
     private static int boatWaypointIndex;
     private static String boatStatus = "no saved route";
     private static boolean boatControlsActive;
+    private static int marketScanTicks;
+    private static String marketStatus = "otwórz /ah";
+    private static final Set<String> MARKET_SEEN = new HashSet<>();
     private record BoatWaypoint(double x, double y, double z, float yaw) {}
     private static boolean autoFishHasCast;
     private static boolean autoFishRecastPending;
@@ -171,12 +175,14 @@ public final class HauntModules {
             if (module == Module.FREELOOK) Freelook.stop(client);
             if (module == Module.BOAT_RECORDER) finishBoatRecording(client);
             if (module == Module.BOAT_REPLAY) stopBoatReplay(client, "stopped");
+            if (module == Module.AUTO_MARKET) { MARKET_SEEN.clear(); marketStatus = "wyłączony"; }
             if (module == Module.AUTOWALK && client.options != null) client.options.forwardKey.setPressed(false);
         } else {
             ENABLED.add(module);
             if (module == Module.FREELOOK) Freelook.start(client);
             if (module == Module.BOAT_RECORDER) startBoatRecording(client);
             if (module == Module.BOAT_REPLAY) startBoatReplay(client);
+            if (module == Module.AUTO_MARKET) { MARKET_SEEN.clear(); marketScanTicks = 0; marketStatus = "czekam na /ah"; }
             if (module == Module.FULLBRIGHT && client.options != null) {
                 previousGamma = client.options.getGamma().getValue();
                 gammaCaptured = true;
@@ -201,6 +207,7 @@ public final class HauntModules {
         }
         if (isEnabled(Module.BOAT_RECORDER)) tickBoatRecorder(client);
         if (isEnabled(Module.BOAT_REPLAY)) tickBoatReplay(client);
+        if (isEnabled(Module.AUTO_MARKET)) tickMarketObserver(client);
         if (isEnabled(Module.JESUS)) tickJesus(client);
         if (isEnabled(Module.FREECAM)) tickFreecam(client);
         if (isEnabled(Module.FREELOOK)) Freelook.tick(client);
@@ -235,6 +242,43 @@ public final class HauntModules {
         }
     }
 
+
+    /** Passive market observer: reads visible screen slots only; no clicks or refreshes. */
+    private static void tickMarketObserver(MinecraftClient client) {
+        if (client.player == null || client.currentScreen == null
+            || client.player.currentScreenHandler == null
+            || client.player.currentScreenHandler.syncId == 0) {
+            marketStatus = "otwórz /ah";
+            return;
+        }
+        if (++marketScanTicks < 10) return;
+        marketScanTicks = 0;
+        int found = 0;
+        for (int i = 0; i < client.player.currentScreenHandler.slots.size(); i++) {
+            ItemStack stack = client.player.currentScreenHandler.getSlot(i).getStack();
+            if (stack.isEmpty()) continue;
+            String itemName = stack.getName().getString();
+            StringBuilder loreText = new StringBuilder();
+            var lore = stack.get(DataComponentTypes.LORE);
+            if (lore != null) {
+                for (Text line : lore.lines()) loreText.append(line.getString()).append(' ');
+            }
+            String combined = itemName + " " + loreText;
+            java.util.regex.Matcher priceMatcher = java.util.regex.Pattern
+                .compile("\\(([0-9][0-9, .]*)\\)").matcher(combined);
+            if (!priceMatcher.find()) continue;
+            String digits = priceMatcher.group(1).replaceAll("[^0-9]", "");
+            if (digits.isEmpty()) continue;
+            String key = i + "|" + itemName + "|" + digits;
+            found++;
+            if (MARKET_SEEN.add(key)) {
+                client.player.sendMessage(Text.literal("§d[Haunt Rynek] §f" + itemName
+                    + " §7— §a$" + digits + " §8(slot " + i + ")"), false);
+            }
+        }
+        marketStatus = "skan: " + found + " ofert • nowe zgłoszenia na czacie";
+        if (MARKET_SEEN.size() > 500) MARKET_SEEN.clear();
+    }
 
     /**
      * Local-only integrity overview. Reads filenames and file metadata in the Minecraft
@@ -1001,6 +1045,7 @@ public final class HauntModules {
         if (client.player == null || client.world == null || client.options.hudHidden) return;
         if (isEnabled(Module.COPIER_VISUAL)) renderCopierVisual(context, client);
         int x = 8, y = 8;
+        if (isEnabled(Module.AUTO_MARKET)) { drawLine(context, "RYNEK: " + marketStatus, x, y); y += 12; }
         if (isEnabled(Module.BOAT_RECORDER) || isEnabled(Module.BOAT_REPLAY)) {
             drawLine(context, "BOAT: " + boatStatus, x, y); y += 12;
         }
